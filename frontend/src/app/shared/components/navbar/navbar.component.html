@@ -1,0 +1,29 @@
+<nav class="navbar navbar-dark barra-superior px-3">
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-sm btn-outline-light d-lg-none" type="button" (click)="alternarMenu.emit()" aria-label="Menú">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    <a class="navbar-brand fw-semibold" [routerLink]="auth.rutaInicio()">
+      <i class="bi bi-mortarboard-fill me-1"></i> Colegio Virtual
+    </a>
+  </div>
+
+  <div class="d-flex align-items-center gap-3 text-white">
+    <div class="text-end d-none d-sm-block lh-sm">
+      <div class="fw-semibold">{{ auth.nombreCompleto() }}</div>
+      <small class="opacity-75">{{ auth.usuario()?.rol | rol }}</small>
+    </div>
+    <button class="btn btn-sm btn-light" type="button" (click)="mostrarConfirmacion = true">
+      <i class="bi bi-box-arrow-right"></i> Salir
+    </button>
+  </div>
+</nav>
+
+<app-confirm-modal
+  [visible]="mostrarConfirmacion"
+  titulo="Cerrar sesión"
+  mensaje="¿Seguro que deseas cerrar sesión?"
+  textoBoton="Cerrar sesión"
+  (confirmar)="cerrarSesion()"
+  (cancelar)="mostrarConfirmacion = false"
+></app-confirm-modal>

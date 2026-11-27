@@ -1,0 +1,73 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h3 class="titulo-pagina mb-0">Matrículas</h3>
+    <small class="text-muted">Estudiantes matriculados en cada sección</small>
+  </div>
+  <a routerLink="nuevo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva matrícula</a>
+</div>
+
+<div class="tarjeta">
+  <div class="input-group mb-3" style="max-width: 420px">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" class="form-control" placeholder="Buscar estudiante, DNI o sección"
+      [value]="filtro()" (input)="buscar($any($event.target).value)" />
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Estudiante</th>
+          <th>DNI</th>
+          <th>Sección</th>
+          <th>Fecha de matrícula</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of paginadas(); track m.idMatricula) {
+          <tr>
+            <td>{{ m.idMatricula }}</td>
+            <td>{{ m.alumno?.usuario?.apellido }}, {{ m.alumno?.usuario?.nombre }}</td>
+            <td>{{ m.alumno?.usuario?.dni }}</td>
+            <td>{{ m.seccion?.nombreSeccion }} - {{ m.seccion?.periodoAcademico }}</td>
+            <td>{{ m.fechaMatricula | fechaHora: true }}</td>
+            <td>
+              <span class="badge" [class.text-bg-success]="m.estado === 1" [class.text-bg-secondary]="m.estado !== 1">
+                {{ m.estado | estado }}
+              </span>
+            </td>
+            <td class="text-center text-nowrap">
+              <a [routerLink]="['editar', m.idMatricula]" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              @if (m.estado === 1) {
+                <button class="btn btn-sm btn-outline-danger" title="Anular" (click)="aEliminar.set(m)">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">No hay matrículas registradas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion [total]="filtradas().length" [pagina]="pagina()" [porPagina]="porPagina"
+    (cambioPagina)="pagina.set($event)"></app-paginacion>
+</div>
+
+<app-confirm-modal
+  [visible]="aEliminar() !== null"
+  titulo="Anular matrícula"
+  [mensaje]="'¿Deseas anular la matrícula de ' + aEliminar()?.alumno?.usuario?.nombre + ' ' + aEliminar()?.alumno?.usuario?.apellido + '?'"
+  textoBoton="Anular"
+  (confirmar)="eliminarMatricula()"
+  (cancelar)="aEliminar.set(null)"
+></app-confirm-modal>

@@ -1,0 +1,52 @@
+<div class="mb-3">
+  <h3 class="titulo-pagina mb-0">{{ esEdicion ? 'Editar asignación' : 'Asignar curso a profesor' }}</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a routerLink="/asignaciones">Asignaciones</a></li>
+      <li class="breadcrumb-item active">{{ esEdicion ? 'Editar' : 'Nueva' }}</li>
+    </ol>
+  </nav>
+</div>
+
+<form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Profesor *</label>
+      <select class="form-select" formControlName="idDocente"
+        [class.is-invalid]="form.controls.idDocente.invalid && form.controls.idDocente.touched">
+        <option [ngValue]="null">-- Seleccione --</option>
+        @for (d of docentes(); track d.idDocente) {
+          <option [ngValue]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }} - {{ d.especialidad }}</option>
+        }
+      </select>
+      <app-error-campo [control]="form.controls.idDocente" nombre="El profesor"></app-error-campo>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Curso *</label>
+      <select class="form-select" formControlName="idCurso"
+        [class.is-invalid]="form.controls.idCurso.invalid && form.controls.idCurso.touched">
+        <option [ngValue]="null">-- Seleccione --</option>
+        @for (c of cursos(); track c.idCurso) {
+          <option [ngValue]="c.idCurso">{{ c.nombre }} ({{ c.seccion?.nombreSeccion }} - {{ c.seccion?.periodoAcademico }})</option>
+        }
+      </select>
+      <app-error-campo [control]="form.controls.idCurso" nombre="El curso"></app-error-campo>
+    </div>
+    @if (esEdicion) {
+      <div class="col-md-4">
+        <label class="form-label">Estado</label>
+        <select class="form-select" formControlName="estado">
+          <option [ngValue]="1">Activo</option>
+          <option [ngValue]="0">Inactivo</option>
+        </select>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <a routerLink="/asignaciones" class="btn btn-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+      <i class="bi bi-save"></i> {{ guardando() ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,141 @@
+<div class="mb-3">
+  <h3 class="titulo-pagina mb-0">{{ esEdicion ? 'Editar usuario' : 'Nuevo usuario' }}</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a routerLink="/usuarios">Usuarios</a></li>
+      <li class="breadcrumb-item active">{{ esEdicion ? 'Editar' : 'Nuevo' }}</li>
+    </ol>
+  </nav>
+</div>
+
+<form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <ng-container formGroupName="cuenta">
+    <h6 class="text-muted mb-3">Datos generales</h6>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">DNI *</label>
+        <input type="text" class="form-control" formControlName="dni" maxlength="8" placeholder="8 dígitos"
+          [class.is-invalid]="cuenta.dni.invalid && cuenta.dni.touched"
+          [class.is-valid]="cuenta.dni.valid && cuenta.dni.dirty" />
+        <app-error-campo [control]="cuenta.dni" nombre="El DNI"></app-error-campo>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Nombres *</label>
+        <input type="text" class="form-control" formControlName="nombre"
+          [class.is-invalid]="cuenta.nombre.invalid && cuenta.nombre.touched" />
+        <app-error-campo [control]="cuenta.nombre" nombre="El nombre" mensajePatron="Solo se permiten letras"></app-error-campo>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Apellidos *</label>
+        <input type="text" class="form-control" formControlName="apellido"
+          [class.is-invalid]="cuenta.apellido.invalid && cuenta.apellido.touched" />
+        <app-error-campo [control]="cuenta.apellido" nombre="El apellido" mensajePatron="Solo se permiten letras"></app-error-campo>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Correo *</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="nombre@colegio.edu.pe"
+          [class.is-invalid]="cuenta.email.invalid && cuenta.email.touched"
+          [class.is-valid]="cuenta.email.valid && cuenta.email.dirty" />
+        <app-error-campo [control]="cuenta.email" nombre="El correo"></app-error-campo>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Contraseña {{ esEdicion ? '' : '*' }}</label>
+        <div class="input-group">
+          <input [type]="verClave() ? 'text' : 'password'" class="form-control" formControlName="password"
+            autocomplete="new-password" [placeholder]="esEdicion ? 'Dejar vacío para no cambiarla' : 'Mínimo 6 caracteres'"
+            [class.is-invalid]="cuenta.password.invalid && cuenta.password.touched" />
+          <button class="btn btn-outline-secondary" type="button" (click)="verClave.set(!verClave())">
+            <i class="bi" [class.bi-eye]="!verClave()" [class.bi-eye-slash]="verClave()"></i>
+          </button>
+        </div>
+        <app-error-campo [control]="cuenta.password" nombre="La contraseña"></app-error-campo>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Rol *</label>
+        <select class="form-select" formControlName="idRol"
+          [class.is-invalid]="cuenta.idRol.invalid && cuenta.idRol.touched">
+          <option [ngValue]="null">-- Seleccione --</option>
+          @for (r of roles(); track r.idRol) {
+            <option [ngValue]="r.idRol">{{ r.nombreRol | rol }}</option>
+          }
+        </select>
+        <app-error-campo [control]="cuenta.idRol" nombre="El rol"></app-error-campo>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Teléfono</label>
+        <input type="text" class="form-control" formControlName="telefono" maxlength="9" placeholder="9XXXXXXXX"
+          [class.is-invalid]="cuenta.telefono.invalid && cuenta.telefono.touched" />
+        <app-error-campo [control]="cuenta.telefono" nombre="El teléfono"
+          mensajePatron="Debe ser un celular de 9 dígitos que empiece con 9"></app-error-campo>
+      </div>
+      @if (esEdicion) {
+        <div class="col-md-4">
+          <label class="form-label">Estado</label>
+          <select class="form-select" formControlName="estado">
+            <option [ngValue]="1">Activo</option>
+            <option [ngValue]="0">Inactivo</option>
+          </select>
+        </div>
+      }
+    </div>
+  </ng-container>
+
+  @if (rolSeleccionado() === 'DOCENTE') {
+    <hr />
+    <h6 class="text-muted mb-3"><i class="bi bi-person-video3"></i> Datos del profesor</h6>
+    <div class="row g-3" formGroupName="docente">
+      <div class="col-md-6">
+        <label class="form-label">Especialidad *</label>
+        <input type="text" class="form-control" formControlName="especialidad" placeholder="Ej: Matemática"
+          [class.is-invalid]="docente.especialidad.invalid && docente.especialidad.touched" />
+        <app-error-campo [control]="docente.especialidad" nombre="La especialidad"></app-error-campo>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Grado académico *</label>
+        <input type="text" class="form-control" formControlName="gradoAcademico" placeholder="Ej: Licenciado en Educación"
+          [class.is-invalid]="docente.gradoAcademico.invalid && docente.gradoAcademico.touched" />
+        <app-error-campo [control]="docente.gradoAcademico" nombre="El grado académico"></app-error-campo>
+      </div>
+    </div>
+  }
+
+  @if (rolSeleccionado() === 'ALUMNO') {
+    <hr />
+    <h6 class="text-muted mb-3"><i class="bi bi-backpack"></i> Datos del estudiante</h6>
+    <div class="row g-3" formGroupName="alumno">
+      <div class="col-md-6">
+        <label class="form-label">DNI del apoderado *</label>
+        <input type="text" class="form-control" formControlName="dniApoderado" maxlength="8"
+          [class.is-invalid]="alumno.dniApoderado.invalid && alumno.dniApoderado.touched" />
+        <app-error-campo [control]="alumno.dniApoderado" nombre="El DNI del apoderado"></app-error-campo>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Fecha de nacimiento *</label>
+        <input type="date" class="form-control" formControlName="fechaNacimiento"
+          [class.is-invalid]="alumno.fechaNacimiento.invalid && alumno.fechaNacimiento.touched" />
+        <app-error-campo [control]="alumno.fechaNacimiento" nombre="La fecha de nacimiento"></app-error-campo>
+      </div>
+    </div>
+  }
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+    <small class="text-muted">
+      Formulario:
+      @switch (estado()) {
+        @case ('PENDING') { <span class="badge text-bg-warning">verificando</span> }
+        @case ('VALID') { <span class="badge text-bg-success">válido</span> }
+        @default { <span class="badge text-bg-danger">incompleto</span> }
+      }
+      <span class="badge text-bg-light border">{{ form.dirty ? 'con cambios' : 'sin cambios' }}</span>
+    </small>
+    <div class="d-flex gap-2">
+      <a routerLink="/usuarios" class="btn btn-secondary">Cancelar</a>
+      <button type="button" class="btn btn-outline-secondary" [disabled]="form.pristine" (click)="restablecer()">
+        <i class="bi bi-arrow-counterclockwise"></i> Restablecer
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="guardando() || estado() === 'PENDING'">
+        <i class="bi bi-save"></i> {{ guardando() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</form>

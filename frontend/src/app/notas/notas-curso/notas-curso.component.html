@@ -1,0 +1,116 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h3 class="titulo-pagina mb-0">Notas de {{ curso()?.curso?.nombre }}</h3>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a routerLink="/notas">Mis cursos</a></li>
+        <li class="breadcrumb-item active">
+          {{ curso()?.curso?.seccion?.nombreSeccion }} - {{ curso()?.curso?.seccion?.periodoAcademico }}
+        </li>
+      </ol>
+    </nav>
+  </div>
+  <a [routerLink]="['alumnos']" class="btn btn-outline-primary"><i class="bi bi-people"></i> Ver alumnos</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-4">
+    <div class="tarjeta tarjeta-resumen py-2">
+      <small class="text-muted">Alumnos</small>
+      <h4 class="mb-0">{{ registros().length }}</h4>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="tarjeta tarjeta-resumen py-2">
+      <small class="text-muted">Aprobados</small>
+      <h4 class="mb-0 nota-aprobada">{{ aprobados() }}</h4>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="tarjeta tarjeta-resumen py-2">
+      <small class="text-muted">Desaprobados</small>
+      <h4 class="mb-0 nota-desaprobada">{{ desaprobados() }}</h4>
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <input type="text" class="form-control" style="max-width: 320px" placeholder="Buscar alumno o DNI"
+      [value]="filtro()" (input)="filtro.set($any($event.target).value)" />
+    <small class="text-muted">
+      Máximo {{ maximoNotas }} notas por alumno. Promedio ponderado: suma(nota x peso) / suma(pesos).
+    </small>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Alumno</th>
+          @for (c of columnas; track c) {
+            <th class="text-center">Nota {{ c + 1 }}</th>
+          }
+          <th class="text-center">Peso total</th>
+          <th class="text-center">Promedio</th>
+          <th class="text-center">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filtrados(); track r.idAlumno) {
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ r.alumno }}</div>
+              <small class="text-muted">DNI {{ r.dni }}</small>
+            </td>
+            @for (c of columnas; track c) {
+              <td class="text-center" style="min-width: 150px">
+                @if (r.notas[c]; as nota) {
+                  <div class="small text-muted">{{ nota.nombreEvaluacion }}</div>
+                  <div>
+                    <span class="fs-5" [appResaltarNota]="nota.calificacion">{{ nota.calificacion | number: '1.0-2' }}</span>
+                    <small class="text-muted"> ({{ nota.ponderacion | number: '1.0-2' }}%)</small>
+                  </div>
+                  <div class="mt-1">
+                    <a [routerLink]="['editar', nota.idNota]" class="btn btn-link btn-sm p-0 me-2" title="Editar">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <button class="btn btn-link btn-sm p-0 text-danger" title="Eliminar" (click)="aEliminar.set(nota)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                } @else {
+                  <span class="text-muted">-</span>
+                }
+              </td>
+            }
+            <td class="text-center">{{ r.sumaPonderacion | number: '1.0-2' }}%</td>
+            <td class="text-center fs-5" [appResaltarNota]="r.promedio">{{ r.promedio | promedio: '-' }}</td>
+            <td class="text-center">
+              @if (puedeAgregar(r)) {
+                <a [routerLink]="['nueva', r.idAlumno]" class="btn btn-sm btn-primary text-nowrap">
+                  <i class="bi bi-plus-lg"></i> Nota
+                </a>
+              } @else {
+                <span class="badge text-bg-light border">Completo</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="maximoNotas + 4" class="text-center text-muted py-4">No hay alumnos matriculados en este curso.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-confirm-modal
+  [visible]="aEliminar() !== null"
+  titulo="Eliminar nota"
+  [mensaje]="'¿Deseas eliminar la nota ' + aEliminar()?.nombreEvaluacion + '? Esta acción no se puede deshacer.'"
+  textoBoton="Eliminar"
+  (confirmar)="eliminarNota()"
+  (cancelar)="aEliminar.set(null)"
+></app-confirm-modal>

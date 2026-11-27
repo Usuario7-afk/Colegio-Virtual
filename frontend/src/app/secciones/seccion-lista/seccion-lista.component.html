@@ -1,0 +1,68 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h3 class="titulo-pagina mb-0">Secciones</h3>
+    <small class="text-muted">Grupos de estudiantes por periodo académico</small>
+  </div>
+  <a routerLink="nuevo" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva sección</a>
+</div>
+
+<div class="tarjeta">
+  <div class="input-group mb-3" style="max-width: 420px">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input type="text" class="form-control" placeholder="Buscar sección o periodo"
+      [value]="filtro()" (input)="filtro.set($any($event.target).value)" />
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sección</th>
+          <th>Periodo académico</th>
+          <th class="text-center">Capacidad máxima</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of filtradas(); track s.idSeccion) {
+          <tr>
+            <td>{{ s.idSeccion }}</td>
+            <td class="fw-semibold">{{ s.nombreSeccion }}</td>
+            <td>{{ s.periodoAcademico }}</td>
+            <td class="text-center">{{ s.capacidadMaxima }}</td>
+            <td>
+              <span class="badge" [class.text-bg-success]="s.estado === 1" [class.text-bg-secondary]="s.estado !== 1">
+                {{ s.estado | estado }}
+              </span>
+            </td>
+            <td class="text-center text-nowrap">
+              <a [routerLink]="['editar', s.idSeccion]" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              @if (s.estado === 1) {
+                <button class="btn btn-sm btn-outline-danger" title="Dar de baja" (click)="aEliminar.set(s)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No hay secciones registradas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-confirm-modal
+  [visible]="aEliminar() !== null"
+  titulo="Dar de baja sección"
+  [mensaje]="'¿Deseas dar de baja la sección ' + aEliminar()?.nombreSeccion + '?'"
+  textoBoton="Dar de baja"
+  (confirmar)="eliminarSeccion()"
+  (cancelar)="aEliminar.set(null)"
+></app-confirm-modal>

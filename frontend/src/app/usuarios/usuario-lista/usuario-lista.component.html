@@ -1,0 +1,87 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h3 class="titulo-pagina mb-0">Usuarios</h3>
+    <small class="text-muted">Administradores, profesores y estudiantes del colegio</small>
+  </div>
+  <a routerLink="nuevo" class="btn btn-primary"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+</div>
+
+<div class="tarjeta">
+  <div class="row g-2 mb-3">
+    <div class="col-md-8">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Buscar por nombre, DNI o correo"
+          [value]="filtro()" (input)="buscar($any($event.target).value)" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" [value]="filtroRol()" (change)="cambiarRol($any($event.target).value)">
+        <option value="">Todos los roles</option>
+        <option value="ADMIN">Administrador</option>
+        <option value="DOCENTE">Profesor</option>
+        <option value="ALUMNO">Estudiante</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>DNI</th>
+          <th>Nombre completo</th>
+          <th>Correo</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Fecha de registro</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of paginados(); track u.idUsuario) {
+          <tr>
+            <td>{{ u.idUsuario }}</td>
+            <td>{{ u.dni }}</td>
+            <td>{{ u.apellido }}, {{ u.nombre }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge text-bg-light border">{{ u.nombreRol | rol }}</span></td>
+            <td>
+              <span class="badge" [class.text-bg-success]="u.estado === 1" [class.text-bg-secondary]="u.estado !== 1">
+                {{ u.estado | estado }}
+              </span>
+            </td>
+            <td class="text-nowrap">{{ u.fechaCreacion | date: 'dd/MM/yyyy hh:mm a' }}</td>
+            <td class="text-center text-nowrap">
+              <a [routerLink]="['editar', u.idUsuario]" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              @if (u.estado === 1 && u.idUsuario !== auth.usuario()?.idUsuario) {
+                <button class="btn btn-sm btn-outline-danger" title="Dar de baja" (click)="aEliminar.set(u)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No se encontraron usuarios.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion [total]="filtrados().length" [pagina]="pagina()" [porPagina]="porPagina"
+    (cambioPagina)="pagina.set($event)"></app-paginacion>
+</div>
+
+<app-confirm-modal
+  [visible]="aEliminar() !== null"
+  titulo="Dar de baja usuario"
+  [mensaje]="'¿Deseas dar de baja a ' + aEliminar()?.nombre + ' ' + aEliminar()?.apellido + '? Ya no podrá iniciar sesión.'"
+  textoBoton="Dar de baja"
+  (confirmar)="eliminarUsuario()"
+  (cancelar)="aEliminar.set(null)"
+></app-confirm-modal>

@@ -1,0 +1,86 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h3 class="titulo-pagina mb-0">Cursos</h3>
+    <small class="text-muted">Cursos dictados en cada sección</small>
+  </div>
+  <a routerLink="nuevo" class="btn btn-primary"><i class="bi bi-journal-plus"></i> Nuevo curso</a>
+</div>
+
+<div class="tarjeta">
+  <div class="row g-2 mb-3 align-items-center">
+    <div class="col-md-8">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Buscar por curso o sección"
+          [value]="filtro()" (input)="buscar($any($event.target).value)" />
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="soloActivos" [checked]="soloActivos()"
+          (change)="cambiarActivos($any($event.target).checked)" />
+        <label class="form-check-label" for="soloActivos">Solo activos</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Curso</th>
+          <th>Sección</th>
+          <th>Periodo</th>
+          <th>Descripción</th>
+          <th>Estado</th>
+          <th>Fecha de creación</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of paginados(); track c.idCurso) {
+          <tr>
+            <td>{{ c.idCurso }}</td>
+            <td class="fw-semibold">{{ c.nombre }}</td>
+            <td>{{ c.seccion?.nombreSeccion }}</td>
+            <td>{{ c.seccion?.periodoAcademico }}</td>
+            <td class="text-muted small">{{ c.descripcion }}</td>
+            <td>
+              <span class="badge" [class.text-bg-success]="c.estado === 1" [class.text-bg-secondary]="c.estado !== 1">
+                {{ c.estado | estado }}
+              </span>
+            </td>
+            <td class="text-nowrap">{{ c.fechaCreacion | fechaHora }}</td>
+            <td class="text-center text-nowrap">
+              <a [routerLink]="['editar', c.idCurso]" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                <i class="bi bi-pencil"></i>
+              </a>
+              @if (c.estado === 1) {
+                <button class="btn btn-sm btn-outline-danger" title="Dar de baja" (click)="aEliminar.set(c)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No se encontraron cursos.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion [total]="filtrados().length" [pagina]="pagina()" [porPagina]="porPagina"
+    (cambioPagina)="pagina.set($event)"></app-paginacion>
+</div>
+
+<app-confirm-modal
+  [visible]="aEliminar() !== null"
+  titulo="Dar de baja curso"
+  [mensaje]="'¿Deseas dar de baja el curso ' + aEliminar()?.nombre + ' (' + aEliminar()?.seccion?.nombreSeccion + ')?'"
+  textoBoton="Dar de baja"
+  (confirmar)="eliminarCurso()"
+  (cancelar)="aEliminar.set(null)"
+></app-confirm-modal>

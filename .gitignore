@@ -1,0 +1,17 @@
+# Backend
+backend/target/
+backend/.settings/
+backend/.classpath
+backend/.project
+*.class
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+*.log
